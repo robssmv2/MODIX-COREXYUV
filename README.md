@@ -2,7 +2,7 @@
 
 ## [▶ Launch the interactive simulator](https://robssmv2.github.io/MODIX-COREXYUV/)
 
-Runs directly in your browser — no download or installation required.
+Runs directly in your browser — no download or installation required. Drag either the blue T0 or orange T1 extruder in the machine view to move it in both axes; belt paths, motor readouts and sliders update together at the selected simulated speed.
 
 Engineering concept for converting a Modix BIG-180X (1800 mm X, 600 mm Y, 600 mm Z) to dual independent CoreXY gantries with Klipper.
 
