@@ -5,6 +5,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0d1420;--panel:#152130;--panel2:#101a28;--line:#304056;--text:#e6eef7;--muted:#a1b0c2;--green:#5be0ad;--blue:#57a5ff;--a:#54a6ff;--b:#36dbc3;--c:#ffad57;--d:#c69aff}
 *{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}main{max-width:1500px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.035em;margin:0 0 4px}h2{font-size:15px;margin:0}p{margin:0}small,.muted{color:var(--muted);font-size:12px}button,select,input{font:inherit}button,select{background:#1e2d40;color:var(--text);border:1px solid var(--line);padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:#6396cf}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button.active{background:#28486b;border-color:#5799e0}button.primary{background:#2563a6;border-color:#478cd0}button:disabled{opacity:.5;cursor:default}.actions,.tabs,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}.main-grid{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:14px}.machine-wrap{padding:6px 11px 0;background:radial-gradient(ellipse at 50% 45%,#18293b,#101a28);min-height:260px}.machine-wrap svg{display:block;width:100%;height:auto;max-height:560px}.legend{padding:10px 15px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.controls{padding:14px;display:grid;gap:12px}.controls .row{justify-content:space-between}.axis{display:grid;gap:4px}.axis label{display:flex;justify-content:space-between;gap:8px;font-size:12px}.axis strong{font-variant-numeric:tabular-nums;color:var(--text)}input[type=range]{width:100%;accent-color:#60a5fa;height:18px;margin:1px 0}select{width:100%}.split{height:1px;background:var(--line);margin:1px 0}.motors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px}.motor-card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:8px}.motor-card svg{width:56px;height:56px}.motor-card strong{display:block;font-size:13px}.motor-card .rpm{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.motor-card .rev{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.metric{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-top:3px solid var(--color)}.metric .number{font-size:25px;font-weight:650;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.metric .line2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.good{color:var(--green)}.bad{color:#ff9c9c}.lower{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12px}.table td,.table th{padding:7px 12px;border-bottom:1px solid #26364a;text-align:right;white-space:nowrap}.table td:first-child,.table th:first-child{text-align:left}.table th{color:var(--muted);font-weight:500;background:var(--panel2)}.table tr:last-child{border-bottom:none}.table tr.total td{font-weight:700;background:#203448}.params{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}.params label{color:var(--muted);font-size:12px;display:grid;gap:4px}.params input{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text);font-variant-numeric:tabular-nums}.result{margin:0 14px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:10px}.result strong{font-size:18px}.note{padding:10px 14px;color:var(--muted);font-size:12px;line-height:1.5}.note + .note{padding-top:0}.formula{color:#d1def0;font-family:ui-monospace,monospace;font-size:12px}.tab{min-width:38px;border-top:2px solid var(--c)}.nowrap{white-space:nowrap}.status{font-size:12px;display:flex;align-items:center;gap:6px}.status .dot{margin:0}.svg-label{font-family:system-ui,sans-serif;paint-order:stroke;stroke:#101a28;stroke-width:8;stroke-linejoin:round}.svg-label-light{font-family:system-ui,sans-serif}.foot{margin-top:14px;padding:12px 14px;border-left:3px solid #d5a763;background:#d5a7630d;color:#c2cfdf;font-size:12px;line-height:1.5}
+#machine{touch-action:none;user-select:none;-webkit-user-select:none}#machine .drag-target{cursor:grab;pointer-events:all}#machine .drag-target:hover,#machine .drag-target.drag-active{stroke:#f8fafc;stroke-width:3;stroke-dasharray:9 5;fill:#ffffff0d}#machine.dragging,#machine.dragging *{cursor:grabbing}.drag-hint{padding:8px 15px 10px;color:var(--muted);font-size:12px;text-align:center;background:var(--panel2)}
 @media(max-width:1000px){.main-grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls>h2,.controls>.split,.controls>.actions,.controls>.status{grid-column:1/-1}.lower{grid-template-columns:1fr}.motor-card{grid-template-columns:40px 1fr}.motor-card svg{width:40px;height:40px}}@media(max-width:570px){main{padding:12px}.metrics,.motors{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr}.params{grid-template-columns:1fr 1fr}.motor-card{padding:6px}.metric .number{font-size:22px}.panel-head{padding:10px}.legend{gap:7px}.actions button{padding:7px 9px}.machine-wrap{padding:3px}.table td,.table th{padding:6px 7px}}
 @media print{body{background:white;color:#152130}.actions,.controls,.params,.tabs{display:none!important}.panel,.metric{break-inside:avoid}.main-grid,.lower{display:block}.panel,.metrics{margin-bottom:12px}.panel,.metric{background:white;color:#152130}}
 </style></head>
@@ -16,7 +17,8 @@
 <div class="main-grid">
 <section class="panel">
 <div class="panel-head"><h2>Top view · four belt planes</h2><div class="tabs" aria-label="Visible belts"><button id="allBelts" class="active">All belts</button><button class="tab active" data-belt="A" style="--c:var(--a)">A</button><button class="tab" data-belt="B" style="--c:var(--b)">B</button><button class="tab" data-belt="C" style="--c:var(--c)">C</button><button class="tab" data-belt="D" style="--c:var(--d)">D</button></div></div>
-<div class="machine-wrap"><svg id="machine" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual gantry belt paths and rotating fixed motors"></svg></div>
+<div class="machine-wrap"><svg id="machine" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual gantry belt paths and rotating fixed motors. Drag either extruder to move it."></svg></div>
+<p class="drag-hint">Drag the blue T0 or orange T1 extruder to move it in both axes. Motion follows the selected speed and minimum gantry separation.</p>
 <div class="legend"><label for="dotSpacing" style="display:flex;align-items:center;gap:8px">Belt marker spacing <select id="dotSpacing" style="width:auto;padding:4px 6px" title="Fixed distance along the actual belt pitch line"><option value="0">Off</option><option value="250">25 cm</option><option value="500">50 cm</option><option value="1000">100 cm</option><option value="2500" selected>250 cm</option><option value="5000">500 cm</option></select></label><span><i class="dot" style="background:var(--a)"></i>A · T0</span><span><i class="dot" style="background:var(--b)"></i>B · T0</span><span><i class="dot" style="background:var(--c)"></i>C · T1</span><span><i class="dot" style="background:var(--d)"></i>D · T1</span><span>■ Drive pulley</span><span>○ Idler</span><span>◆ Toolhead clamp</span><span>Numbered legs = selected belt · dashed idler = backside</span></div>
 <div class="motors" id="motors"></div>
 </section>
@@ -140,7 +142,7 @@ const num=(v,d=1)=>Math.abs(v)<0.000001?(0).toFixed(d):v.toFixed(d);
 const signed=(v,d=1)=>Math.abs(v)<0.000001?(0).toFixed(d):(v>0?'+':'−')+Math.abs(v).toFixed(d);
 const safeText=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[k]));
 let cfg={...DEFAULTS}, test=validate(cfg),p=[400,200,1400,400],target=p.slice(),zero=p.slice(),selected=0,all=true,mode='manual',paused=false,phase=0,rate=300,last=performance.now(),vel=[0,0,0,0];
-let dotSpacing=2500;
+let dotSpacing=2500, toolDrag=null;
 let activeModels=[],lastSvg='',lastViewBox='',raf=0;
 const names=['X','Y','U','V'],sliders=['x','y','u','v'];
 const spanNames=['1 · Clamp → moving idler','2 · Moving idler → motor','3 · Motor → fixed return idler','4 · Fixed longitudinal return','5 · Far return → fixed idler','6 · Fixed idler → moving idler','7 · Moving idler → clamp'];
@@ -220,7 +222,14 @@ function renderMachine(ms){
    }
    s+='</g>';
  }
- lastSvg=s;$('machine').innerHTML=s;
+ // Separate hit targets are drawn over all belt planes; exported SVG remains a static drawing.
+ lastSvg=s;
+ let handles='';
+ for(let i=0;i<2;i++){
+   const x=p[i*2],y=p[i*2+1];
+   handles+=`<rect class="drag-target${toolDrag?.tool===i?' drag-active':''}" data-tool-drag="${i}" aria-label="Drag T${i} extruder" x="${x-52}" y="${H-y-46}" width="104" height="92" rx="10" fill="transparent" stroke="none"><title>Drag T${i} · ${i===0?'X / Y':'U / V'}</title></rect>`;
+ }
+ $('machine').innerHTML=s+handles;
 }
 function updateMetrics(ms){
  $('metrics').innerHTML=ms.map((m,i)=>{let delta=m.total-test.bases[i].total,cut=m.total+cfg.tails;return `<div class="metric" style="--color:${COLORS[i]}"><div class="row"><strong style="color:${COLORS[i]}">Belt ${IDS[i]}</strong><small>Plane ${i+1}</small></div><div class="number">${(m.total/1000).toFixed(3)} m</div><div class="line2"><small class="${Math.abs(delta)<1e-6?'good':'bad'}">Δ ${signed(delta,3)} mm</small><small>Cut ≈ ${(cut/1000).toFixed(3)} m</small></div></div>`}).join('');
@@ -293,6 +302,52 @@ function tick(now){
  raf=requestAnimationFrame(tick)
 }
 function setManual(){if(mode!=='manual'){target=p.slice();mode='manual'}paused=false;dirty=true}
+// Drag targets are recreated each render, so capture pointer events on the persistent SVG root.
+const machine=$('machine');
+function pointerWorld(event){
+  const matrix=machine.getScreenCTM();
+  if(!matrix)return null;
+  const point=machine.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
+  const local=point.matrixTransform(matrix.inverse());
+  return Number.isFinite(local.x)&&Number.isFinite(local.y)?[local.x,H-local.y]:null;
+}
+function dragTarget(event){
+  if(!toolDrag||event.pointerId!==toolDrag.id)return;
+  const q=pointerWorld(event);
+  if(!q)return;
+  const i=toolDrag.tool*2,x=q[0]+toolDrag.dx,y=q[1]+toolDrag.dy;
+  // The other head stays where it was at drag start; enforce the same collision gap and travel limits.
+  target[i]=i===0?clamp(x,-cfg.parking,target[2]-cfg.minGap):clamp(x,target[0]+cfg.minGap,W+cfg.parking);
+  target[i+1]=clamp(y,0,H);dirty=true;
+}
+machine.addEventListener('pointerdown',event=>{
+  if(toolDrag||!event.isPrimary||event.button!==0)return;
+  const hit=event.target.closest('[data-tool-drag]');
+  if(!hit)return;
+  const q=pointerWorld(event);
+  if(!q)return;
+  const tool=Number(hit.dataset.toolDrag),i=tool*2;
+  setManual();target=p.slice(); // cancel any demo or pending slider motion before grabbing
+  if(sliders.some(k=>$(k)===document.activeElement))document.activeElement.blur();
+  toolDrag={id:event.pointerId,tool,dx:p[i]-q[0],dy:p[i+1]-q[1]};
+  machine.setPointerCapture(event.pointerId);
+  machine.classList.add('dragging');
+  event.preventDefault();dirty=true;
+});
+machine.addEventListener('pointermove',event=>{
+  if(!toolDrag||event.pointerId!==toolDrag.id)return;
+  dragTarget(event);event.preventDefault();
+});
+function finishDrag(event,cancelled=false){
+  if(!toolDrag||event.pointerId!==toolDrag.id)return;
+  if(cancelled)target=p.slice();else dragTarget(event);
+  toolDrag=null;machine.classList.remove('dragging');
+  if(machine.hasPointerCapture(event.pointerId))machine.releasePointerCapture(event.pointerId);
+  dirty=true;
+}
+machine.addEventListener('pointerup',event=>finishDrag(event));
+machine.addEventListener('pointercancel',event=>finishDrag(event,true));
+machine.addEventListener('lostpointercapture',event=>finishDrag(event,true));
 sliders.forEach((k,i)=>{$(k).addEventListener('input',()=>{const wanted=Number($(k).value);setManual();target[i]=wanted;target=safePosition(target);dirty=true})});
 $('speed').addEventListener('input',()=>{rate=Number($('speed').value);$('speedVal').textContent=rate+' mm/s';dirty=true});
 $('mode').addEventListener('change',()=>{const m=$('mode').value;mode=m;if(m==='manual')target=p.slice();phase=0;paused=false;dirty=true});
@@ -310,7 +365,7 @@ function download(name,data,type){const url=URL.createObjectURL(new Blob([data],
 // Embed current model parameters and starting positions in a fresh portable HTML copy.
 $('exportHtml').onclick=()=>{
  const clone=document.documentElement.cloneNode(true);
- clone.querySelector('#machine').innerHTML='';clone.querySelector('#metrics').innerHTML='';clone.querySelector('#legs').innerHTML='';clone.querySelector('#motors').innerHTML='';
+ clone.querySelector('#machine').classList.remove('dragging');clone.querySelector('#machine').innerHTML='';clone.querySelector('#metrics').innerHTML='';clone.querySelector('#legs').innerHTML='';clone.querySelector('#motors').innerHTML='';
  const prev=clone.querySelector('#savedState');if(prev)prev.remove();
  const data=clone.ownerDocument.createElement('script');data.id='savedState';data.type='application/json';data.textContent=JSON.stringify({cfg,p,zero,rate,selected,all,dotSpacing});clone.querySelector('#app').before(data);
  download('CoreXYUV_Belt_Simulator.html','<!DOCTYPE html>\n'+clone.outerHTML,'text/html;charset=utf-8');
