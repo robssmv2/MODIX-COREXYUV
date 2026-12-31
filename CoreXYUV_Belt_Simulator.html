@@ -18,8 +18,8 @@
 <section class="panel">
 <div class="panel-head"><h2>Top view · four belt planes</h2><div class="tabs" aria-label="Visible belts"><button id="allBelts" class="active">All belts</button><button class="tab active" data-belt="A" style="--c:var(--a)">A</button><button class="tab" data-belt="B" style="--c:var(--b)">B</button><button class="tab" data-belt="C" style="--c:var(--c)">C</button><button class="tab" data-belt="D" style="--c:var(--d)">D</button></div></div>
 <div class="machine-wrap"><svg id="machine" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual gantry belt paths and rotating fixed motors. Drag either extruder to move it."></svg></div>
-<p class="drag-hint">Drag the blue T0 or orange T1 extruder to move it in both axes. Motion follows the selected speed and minimum gantry separation.</p>
-<div class="legend"><label for="dotSpacing" style="display:flex;align-items:center;gap:8px">Belt marker spacing <select id="dotSpacing" style="width:auto;padding:4px 6px" title="Fixed distance along the actual belt pitch line"><option value="0">Off</option><option value="250">25 cm</option><option value="500">50 cm</option><option value="1000">100 cm</option><option value="2500" selected>250 cm</option><option value="5000">500 cm</option></select></label><span><i class="dot" style="background:var(--a)"></i>A · T0</span><span><i class="dot" style="background:var(--b)"></i>B · T0</span><span><i class="dot" style="background:var(--c)"></i>C · T1</span><span><i class="dot" style="background:var(--d)"></i>D · T1</span><span>■ Drive pulley</span><span>○ Idler</span><span>◆ Toolhead clamp</span><span>Numbered legs = selected belt · dashed idler = backside</span></div>
+<p class="drag-hint">Drag the blue T0 or orange T1 extruder to move it in both axes. Motion follows the selected speed and minimum gantry separation. Arrows show along-leg belt travel; no arrow means the belt has no along-leg motion.</p>
+<div class="legend"><label for="showArrows" style="display:flex;align-items:center;gap:6px" title="Each arrow points in the actual direction of belt material travel along that span, relative to the fixed machine frame. No arrow means no along-span motion."><input id="showArrows" type="checkbox" checked style="accent-color:#60a5fa"> Belt movement arrows</label><label for="dotSpacing" style="display:flex;align-items:center;gap:8px">Belt marker spacing <select id="dotSpacing" style="width:auto;padding:4px 6px" title="Fixed distance along the actual belt pitch line"><option value="0">Off</option><option value="250">25 cm</option><option value="500">50 cm</option><option value="1000">100 cm</option><option value="2500" selected>250 cm</option><option value="5000">500 cm</option></select></label><span><i class="dot" style="background:var(--a)"></i>A · T0</span><span><i class="dot" style="background:var(--b)"></i>B · T0</span><span><i class="dot" style="background:var(--c)"></i>C · T1</span><span><i class="dot" style="background:var(--d)"></i>D · T1</span><span>■ Drive pulley</span><span>○ Idler</span><span>◆ Toolhead clamp</span><span>Numbered legs = selected belt · dashed idler = backside</span></div>
 <div class="motors" id="motors"></div>
 </section>
 <section class="panel"><div class="panel-head"><h2>Motion controls</h2><button id="reset">Reset</button></div>
@@ -118,6 +118,21 @@ function pointAlong(m, distance) {
   }
   return m.points.at(-1).slice();
 }
+// Signed material velocity along each straight span in the fixed machine frame.
+// A material point has fixed distance from the first clamp. Its position on a straight
+// span is start + tangent*(material distance - cumulative length before this span).
+// Moving span origins must be included; motor direction alone is not sufficient.
+function straightVelocities(m,old,dt){
+  let prefix=0,oldPrefix=0;
+  return m.straight.map((length,j)=>{
+    const e=unit(m.points[j],m.points[j+1]);
+    const deltaStart=sub(m.corners[j].exit,old.corners[j].exit);
+    const v=(deltaStart[0]*e[0]+deltaStart[1]*e[1]-(prefix-oldPrefix))/dt;
+    prefix+=length+(m.arcs[j]||0);
+    oldPrefix+=old.straight[j]+(old.arcs[j]||0);
+    return v;
+  });
+}
 function validate(cfg){
   const baseline=[W/2,H/2,W/2,H/2],bases=IDS.map((_,i)=>model(i,baseline,cfg));
   // The two belts belonging to a gantry are tested independently even where
@@ -142,7 +157,8 @@ const num=(v,d=1)=>Math.abs(v)<0.000001?(0).toFixed(d):v.toFixed(d);
 const signed=(v,d=1)=>Math.abs(v)<0.000001?(0).toFixed(d):(v>0?'+':'−')+Math.abs(v).toFixed(d);
 const safeText=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[k]));
 let cfg={...DEFAULTS}, test=validate(cfg),p=[400,200,1400,400],target=p.slice(),zero=p.slice(),selected=0,all=true,mode='manual',paused=false,phase=0,rate=300,last=performance.now(),vel=[0,0,0,0];
-let dotSpacing=2500, toolDrag=null;
+let dotSpacing=2500, toolDrag=null, showArrows=true;
+let legVel=IDS.map(()=>Array(7).fill(0));
 let activeModels=[],lastSvg='',lastViewBox='',raf=0;
 const names=['X','Y','U','V'],sliders=['x','y','u','v'];
 const spanNames=['1 · Clamp → moving idler','2 · Moving idler → motor','3 · Motor → fixed return idler','4 · Fixed longitudinal return','5 · Far return → fixed idler','6 · Fixed idler → moving idler','7 · Moving idler → clamp'];
@@ -161,6 +177,32 @@ function shapeRotor(cx,cy,r,a,color){
   return `<g transform="translate(${cx} ${cy}) rotate(${a})"><circle r="${r}" fill="#15283b" stroke="${color}" stroke-width="3"/><path d="M0 0V${-r*.8} M${-r*.65} 0H${r*.65}" stroke="${color}" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="#e7f0fa"/></g>`;
 }
 function physicalTurn(m,z){return m.dirSign*(m.branch-z.branch)/(cfg.teeth*2)}
+function motionArrows(m,i){
+  // Use a small consistent offset to distinguish the two projected belt paths
+  // on a shared gantry. Arrows are separate from the length markers and labels.
+  const color=COLORS[i], opacity=i===selected?1:.78;
+  let s=`<g opacity="${opacity}" pointer-events="none">`;
+  for(let j=0;j<7;j++){
+    const v=legVel[i][j];
+    if(Math.abs(v)<.1)continue; // genuinely stationary along this span
+    const a=m.corners[j].exit,len=m.straight[j];
+    if(len<=0)continue;
+    const e=unit(m.points[j],m.points[j+1]),dir=mul(e,Math.sign(v));
+    const side=i%2===0?-1:1,offset=Math.abs(e[0])>.5?[0,side*11]:[side*11,0];
+    const count=Math.max(1,Math.ceil(len/450)),arrowLen=Math.max(25,Math.min(62,len*.76));
+    const headLen=Math.min(18,arrowLen*.38),headWidth=Math.min(12,arrowLen*.26);
+    const n=[-dir[1],dir[0]];
+    for(let k=0;k<count;k++){
+      // Stagger adjacent belt arrows so coincident projected spans remain readable.
+      const f=(k+.5+(len>130?.12*(i-1.5):0))/count;
+      const c=add(add(a,mul(e,len*f)),offset),tail=sub(c,mul(dir,arrowLen/2)),tip=add(c,mul(dir,arrowLen/2));
+      const base=sub(tip,mul(dir,headLen)),left=add(base,mul(n,headWidth)),right=sub(base,mul(n,headWidth));
+      const d=`M ${S(tail)} L ${S(tip)} M ${S(left)} L ${S(tip)} L ${S(right)}`;
+      s+=`<g data-belt-arrow="${IDS[i]}" data-leg="${j+1}" data-direction="${Math.sign(v)}"><title>Belt ${IDS[i]} · leg ${j+1} · ${Math.abs(v).toFixed(1)} mm/s ${v>0?'along':'against'} numbered path</title><path d="${d}" fill="none" stroke="#101a28" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    }
+  }
+  return s+'</g>';
+}
 function renderMachine(ms){
  const span=cfg.parking+cfg.endMargin+3*cfg.laneStep+95, yspan=cfg.crossOffset+cfg.returnGap+6*cfg.laneStep+100;
  lastViewBox=`${-span} ${-yspan} ${W+2*span} ${H+2*yspan}`;
@@ -222,6 +264,8 @@ function renderMachine(ms){
    }
    s+='</g>';
  }
+ // Draw motion arrows over the belt planes, with the selected belt on top.
+ if(showArrows)for(const i of order)s+=motionArrows(ms[i],i);
  // Separate hit targets are drawn over all belt planes; exported SVG remains a static drawing.
  lastSvg=s;
  let handles='';
@@ -295,10 +339,14 @@ function tick(now){
  let old=p.slice(),d=target.map((x,i)=>x-p[i]),max=Math.max(...d.map(Math.abs));
  if(!paused&&max>.00001){const f=Math.min(1,rate*dt/max);p=p.map((x,i)=>x+d[i]*f)}
  let moving=p.some((x,i)=>Math.abs(x-old[i])>1e-7);
- let prior=vel.slice();
- vel=IDS.map((_,i)=>{const m=model(i,p,cfg),o=model(i,old,cfg);return m.dirSign*(m.branch-o.branch)/dt*60/(cfg.teeth*2)});
- if(!moving&&prior.some(v=>Math.abs(v)>.1))dirty=true;
- if(moving||prior.some(v=>Math.abs(v)>.1)||dirty){if(now-lastPaint>30||dirty){render();dirty=false;lastPaint=now}}
+ let prior=vel.slice(),priorArrows=legVel.some(legs=>legs.some(v=>Math.abs(v)>=.1));
+ vel=IDS.map((_,i)=>{
+   const m=model(i,p,cfg),o=model(i,old,cfg);
+   legVel[i]=straightVelocities(m,o,dt);
+   return m.dirSign*(m.branch-o.branch)/dt*60/(cfg.teeth*2);
+ });
+ if(!moving&&(prior.some(v=>Math.abs(v)>.1)||priorArrows))dirty=true;
+ if(moving||prior.some(v=>Math.abs(v)>.1)||priorArrows||dirty){if(now-lastPaint>30||dirty){render();dirty=false;lastPaint=now}}
  raf=requestAnimationFrame(tick)
 }
 function setManual(){if(mode!=='manual'){target=p.slice();mode='manual'}paused=false;dirty=true}
@@ -356,6 +404,7 @@ $('park').onclick=()=>{setManual();target=[-cfg.parking,300,W+cfg.parking,300];d
 $('reset').onclick=()=>{setManual();target=[400,200,1400,400];zero=target.slice();dirty=true};
 $('zero').onclick=()=>{zero=p.slice();dirty=true};
 $('dotSpacing').addEventListener('change',()=>{dotSpacing=Number($('dotSpacing').value);dirty=true});
+$('showArrows').addEventListener('change',()=>{showArrows=$('showArrows').checked;dirty=true});
 $('allBelts').onclick=()=>{all=!all;$('allBelts').classList.toggle('active',all);dirty=true};
 document.querySelectorAll('[data-belt]').forEach(b=>b.onclick=()=>{selected=IDS.indexOf(b.dataset.belt);document.querySelectorAll('[data-belt]').forEach(t=>t.classList.toggle('active',t===b));dirty=true});
 function applyConfig(){p=safePosition(p);target=safePosition(target);zero=safePosition(zero);test=validate(cfg);dirty=true}
@@ -367,7 +416,7 @@ $('exportHtml').onclick=()=>{
  const clone=document.documentElement.cloneNode(true);
  clone.querySelector('#machine').classList.remove('dragging');clone.querySelector('#machine').innerHTML='';clone.querySelector('#metrics').innerHTML='';clone.querySelector('#legs').innerHTML='';clone.querySelector('#motors').innerHTML='';
  const prev=clone.querySelector('#savedState');if(prev)prev.remove();
- const data=clone.ownerDocument.createElement('script');data.id='savedState';data.type='application/json';data.textContent=JSON.stringify({cfg,p,zero,rate,selected,all,dotSpacing});clone.querySelector('#app').before(data);
+ const data=clone.ownerDocument.createElement('script');data.id='savedState';data.type='application/json';data.textContent=JSON.stringify({cfg,p,zero,rate,selected,all,dotSpacing,showArrows});clone.querySelector('#app').before(data);
  download('CoreXYUV_Belt_Simulator.html','<!DOCTYPE html>\n'+clone.outerHTML,'text/html;charset=utf-8');
 };
 $('exportSvg').onclick=()=>{render();const header=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${lastViewBox}"><rect x="${lastViewBox.split(' ')[0]}" y="${lastViewBox.split(' ')[1]}" width="${lastViewBox.split(' ')[2]}" height="${lastViewBox.split(' ')[3]}" fill="#101a28"/>`;download('CoreXYUV_Belt_Routing.svg',header+lastSvg+'</svg>','image/svg+xml;charset=utf-8')};
@@ -384,6 +433,6 @@ $('exportCenters').onclick=()=>{
  }
  download('CoreXYUV_Pulley_Centers.csv',rows.map(row=>row.map(v=>typeof v==='number'?num(v,4):v).join(',')).join('\r\n'),'text/csv;charset=utf-8')
 };
-const saved=$('savedState');if(saved){try{const z=JSON.parse(saved.textContent);Object.keys(DEFAULTS).forEach(k=>{if(Number.isFinite(z.cfg?.[k]))cfg[k]=clamp(z.cfg[k],...LIMITS[k]);$(k).value=cfg[k]});p=safePosition(z.p||p);target=p.slice();zero=Array.isArray(z.zero)?z.zero:p.slice();rate=clamp(z.rate||300,25,600);$('speed').value=rate;$('speedVal').textContent=rate+' mm/s';selected=clamp(z.selected||0,0,3);all=z.all!==false;$('allBelts').classList.toggle('active',all);document.querySelectorAll('[data-belt]').forEach(t=>t.classList.toggle('active',IDS.indexOf(t.dataset.belt)===selected));dotSpacing=[0,250,500,1000,2500,5000].includes(z.dotSpacing)?z.dotSpacing:2500;$('dotSpacing').value=dotSpacing;test=validate(cfg)}catch(e){console.warn('Saved settings ignored',e)}}
+const saved=$('savedState');if(saved){try{const z=JSON.parse(saved.textContent);Object.keys(DEFAULTS).forEach(k=>{if(Number.isFinite(z.cfg?.[k]))cfg[k]=clamp(z.cfg[k],...LIMITS[k]);$(k).value=cfg[k]});p=safePosition(z.p||p);target=p.slice();zero=Array.isArray(z.zero)?z.zero:p.slice();rate=clamp(z.rate||300,25,600);$('speed').value=rate;$('speedVal').textContent=rate+' mm/s';selected=clamp(z.selected||0,0,3);all=z.all!==false;$('allBelts').classList.toggle('active',all);document.querySelectorAll('[data-belt]').forEach(t=>t.classList.toggle('active',IDS.indexOf(t.dataset.belt)===selected));dotSpacing=[0,250,500,1000,2500,5000].includes(z.dotSpacing)?z.dotSpacing:2500;$('dotSpacing').value=dotSpacing;showArrows=z.showArrows!==false;$('showArrows').checked=showArrows;test=validate(cfg)}catch(e){console.warn('Saved settings ignored',e)}}
 render();raf=requestAnimationFrame(tick);
 </script></body></html>
