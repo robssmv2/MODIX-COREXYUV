@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modix BIG-180X | CoreXYUV belt simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1420;--panel:#152130;--panel2:#101a28;--line:#304056;--text:#e6eef7;--muted:#a1b0c2;--green:#5be0ad;--blue:#57a5ff;--a:#54a6ff;--b:#36dbc3;--c:#ffad57;--d:#c69aff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}main{max-width:1500px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.035em;margin:0 0 4px}h2{font-size:15px;margin:0}p{margin:0}small,.muted{color:var(--muted);font-size:12px}button,select,input{font:inherit}button,select{background:#1e2d40;color:var(--text);border:1px solid var(--line);padding:8px 11px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:#6396cf}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button.active{background:#28486b;border-color:#5799e0}button.primary{background:#2563a6;border-color:#478cd0}button:disabled{opacity:.5;cursor:default}.actions,.tabs,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}.main-grid{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:14px}.machine-wrap{padding:6px 11px 0;background:radial-gradient(ellipse at 50% 45%,#18293b,#101a28);min-height:260px}.machine-wrap svg{display:block;width:100%;height:auto;max-height:560px}.legend{padding:10px 15px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.controls{padding:14px;display:grid;gap:12px}.controls .row{justify-content:space-between}.axis{display:grid;gap:4px}.axis label{display:flex;justify-content:space-between;gap:8px;font-size:12px}.axis strong{font-variant-numeric:tabular-nums;color:var(--text)}input[type=range]{width:100%;accent-color:#60a5fa;height:18px;margin:1px 0}select{width:100%}.split{height:1px;background:var(--line);margin:1px 0}.motors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px}.motor-card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:8px}.motor-card svg{width:56px;height:56px}.motor-card strong{display:block;font-size:13px}.motor-card .rpm{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.motor-card .rev{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.metric{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-top:3px solid var(--color)}.metric .number{font-size:25px;font-weight:650;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.metric .line2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.good{color:var(--green)}.bad{color:#ff9c9c}.lower{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12px}.table td,.table th{padding:7px 12px;border-bottom:1px solid #26364a;text-align:right;white-space:nowrap}.table td:first-child,.table th:first-child{text-align:left}.table th{color:var(--muted);font-weight:500;background:var(--panel2)}.table tr:last-child{border-bottom:none}.table tr.total td{font-weight:700;background:#203448}.params{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}.params label{color:var(--muted);font-size:12px;display:grid;gap:4px}.params input{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text);font-variant-numeric:tabular-nums}.result{margin:0 14px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:10px}.result strong{font-size:18px}.note{padding:10px 14px;color:var(--muted);font-size:12px;line-height:1.5}.note + .note{padding-top:0}.formula{color:#d1def0;font-family:ui-monospace,monospace;font-size:12px}.tab{min-width:38px;border-top:2px solid var(--c)}.nowrap{white-space:nowrap}.status{font-size:12px;display:flex;align-items:center;gap:6px}.status .dot{margin:0}.svg-label{font-family:system-ui,sans-serif;paint-order:stroke;stroke:#101a28;stroke-width:8;stroke-linejoin:round}.svg-label-light{font-family:system-ui,sans-serif}.foot{margin-top:14px;padding:12px 14px;border-left:3px solid #d5a763;background:#d5a7630d;color:#c2cfdf;font-size:12px;line-height:1.5}
+@media(max-width:1000px){.main-grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls>h2,.controls>.split,.controls>.actions,.controls>.status{grid-column:1/-1}.lower{grid-template-columns:1fr}.motor-card{grid-template-columns:40px 1fr}.motor-card svg{width:40px;height:40px}}@media(max-width:570px){main{padding:12px}.metrics,.motors{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr}.params{grid-template-columns:1fr 1fr}.motor-card{padding:6px}.metric .number{font-size:22px}.panel-head{padding:10px}.legend{gap:7px}.actions button{padding:7px 9px}.machine-wrap{padding:3px}.table td,.table th{padding:6px 7px}}
+@media print{body{background:white;color:#152130}.actions,.controls,.params,.tabs{display:none!important}.panel,.metric{break-inside:avoid}.main-grid,.lower{display:block}.panel,.metrics{margin-bottom:12px}.panel,.metric{background:white;color:#152130}}
+</style></head>
+<body><main>
+<header>
+<div><h1>Modix BIG-180X · CoreXYUV</h1><p class="muted">1,800 × 600 mm XY envelope · dual independent gantries · 4 × stationary NEMA 23 · 15 mm 2GT</p></div>
+<div class="actions"><button id="exportHtml" class="primary">Save standalone HTML</button><button id="exportSvg">Export drawing (SVG)</button><button id="exportCsv">Export lengths (CSV)</button><button id="exportCenters">Export pulley centers (CSV)</button></div>
+</header>
+<div class="main-grid">
+<section class="panel">
+<div class="panel-head"><h2>Top view · four belt planes</h2><div class="tabs" aria-label="Visible belts"><button id="allBelts" class="active">All belts</button><button class="tab active" data-belt="A" style="--c:var(--a)">A</button><button class="tab" data-belt="B" style="--c:var(--b)">B</button><button class="tab" data-belt="C" style="--c:var(--c)">C</button><button class="tab" data-belt="D" style="--c:var(--d)">D</button></div></div>
+<div class="machine-wrap"><svg id="machine" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual gantry belt paths and rotating fixed motors"></svg></div>
+<div class="legend"><label for="dotSpacing" style="display:flex;align-items:center;gap:8px">Belt marker spacing <select id="dotSpacing" style="width:auto;padding:4px 6px" title="Fixed distance along the actual belt pitch line"><option value="0">Off</option><option value="250">25 cm</option><option value="500">50 cm</option><option value="1000">100 cm</option><option value="2500" selected>250 cm</option><option value="5000">500 cm</option></select></label><span><i class="dot" style="background:var(--a)"></i>A · T0</span><span><i class="dot" style="background:var(--b)"></i>B · T0</span><span><i class="dot" style="background:var(--c)"></i>C · T1</span><span><i class="dot" style="background:var(--d)"></i>D · T1</span><span>■ Drive pulley</span><span>○ Idler</span><span>◆ Toolhead clamp</span><span>Numbered legs = selected belt · dashed idler = backside</span></div>
+<div class="motors" id="motors"></div>
+</section>
+<section class="panel"><div class="panel-head"><h2>Motion controls</h2><button id="reset">Reset</button></div>
+<div class="controls">
+<div><label for="mode" class="muted">Demonstration</label><select id="mode"><option value="manual">Manual / sliders</option><option value="x">X · Gantry 0</option><option value="y">Y · Tool 0</option><option value="u">U · Gantry 1</option><option value="v">V · Tool 1</option><option value="diagonal">Diagonal X + Y · Gantry 0</option><option value="copy">Copy · both gantries</option><option value="mirror">Mirror · X / U</option><option value="independent">Independent XY + UV</option></select></div>
+<div class="axis"><label for="speed">Maximum simulated axis speed <strong id="speedVal">300 mm/s</strong></label><input type="range" id="speed" min="25" max="600" step="25" value="300"></div>
+<div class="split"></div><h2 style="color:var(--a)">Gantry 0 · Tool 0</h2>
+<div class="axis"><label for="x">X · Longitudinal <strong id="xVal">400 mm</strong></label><input id="x" type="range" step="1"></div>
+<div class="axis"><label for="y">Y · Transverse <strong id="yVal">200 mm</strong></label><input id="y" type="range" min="0" max="600" step="1"></div>
+<div class="split"></div><h2 style="color:var(--c)">Gantry 1 · Tool 1</h2>
+<div class="axis"><label for="u">U · Longitudinal <strong id="uVal">1400 mm</strong></label><input id="u" type="range" step="1"></div>
+<div class="axis"><label for="v">V · Transverse <strong id="vVal">400 mm</strong></label><input id="v" type="range" min="0" max="600" step="1"></div>
+<div class="actions"><button id="pause">Pause</button><button id="park">Park both</button><button id="zero">Zero motor turns</button></div>
+<div class="status" id="separation"></div>
+<small>Motor rotation signs are top-view physical directions for the depicted wraps. Axis coordinates are in mm, positive Y upward.</small>
+</div></section></div>
+<section class="metrics" id="metrics" aria-label="Total belt lengths"></section>
+<section class="lower">
+<section class="panel"><div class="panel-head"><h2 id="legTitle">Belt A · live length breakdown</h2><span id="beltPlane" class="muted"></span></div><div class="tablewrap"><table class="table"><thead><tr><th>Segment</th><th>Length (mm)</th><th>Δ from mid-travel (mm)</th></tr></thead><tbody id="legs"></tbody></table></div>
+<p class="note">Reference: 900 mm X/U, 300 mm Y/V. Lengths follow the belt pitch line: seven tangent-to-tangent spans plus six 90° wrap arcs. Positive and negative span changes cancel exactly; pulley wraps stay constant.</p>
+</section>
+<section class="panel"><div class="panel-head"><h2>Geometry &amp; belt purchasing</h2><button id="defaults">Geometry defaults</button></div>
+<div class="params">
+<label>Parking extension / end (mm)<input type="number" id="parking" min="150" max="400" step="5" value="180"></label>
+<label>Min. beam separation (mm)<input type="number" id="minGap" min="100" max="150" step="5" value="150"></label>
+<label>Fixed corner margin beyond park (mm)<input type="number" id="endMargin" min="65" max="200" step="5" value="65"></label>
+<label>Crossbeam end offset (mm)<input type="number" id="crossOffset" min="50" max="160" step="5" value="50"></label>
+<label>Outer return lane (mm)<input type="number" id="returnGap" min="70" max="160" step="5" value="70"></label>
+<label>Per-plane plan offset (mm)<input type="number" id="laneStep" min="0" max="15" step="1" value="6"></label>
+<label>Drive pulley (2GT teeth)<input type="number" id="teeth" min="20" max="80" step="1" value="32"></label>
+<label>Idler pitch-line diameter (mm)<input type="number" id="idlerDia" min="20" max="60" step="1" value="30"></label>
+<label>Clamp tails / belt (mm total)<input type="number" id="tails" min="0" max="500" step="10" value="200"></label>
+<label>Stock section (m per belt)<input type="number" id="stock" min="1" max="25" step=".1" value="10"></label>
+<label>Price / meter ($)<input type="number" id="price" min="0" max="1000" step=".1" value="12.9"></label>
+<label>Plane spacing (mm)<input type="number" id="planeSpacing" min="20" max="40" step="1" value="25"></label>
+</div>
+<div class="result" id="purchase"></div><div class="result" id="checks"></div>
+<p class="note">Motor: 90° modeled wrap; verify drive engagement, minimum pulley/reverse-bend diameters, pulley flange clearance and motor/bearing loads with the chosen belt. 15 mm belts use 4 isolated planes; the drawing is top-view projection.</p>
+<p class="note formula">A = X + Y · B = X − Y<br>C = U + V · D = U − V</p>
+</section></section>
+<p class="foot"><strong>Engineering concept, not a cut list.</strong> The actual belt path lengths and modeled drive derivatives are verified for this geometry. Frame mounting dimensions, pulley hardware, clamp geometry, belt deflection, tooth engagement, other-gantry pass-throughs and parking clearances still require CAD/physical verification. The stage dimensions are assumptions, not measurements of your Modix. Belt dots are fixed material coordinates counted from the first clamp; select 25 cm for a denser motion view. Pulley axes are the tangent-arc centers, not the sharp corner intersections. The inactive gantry must park outside the build envelope to allow the active gantry to use its entire length.</p>
+</main>
+<script id="model">
+"use strict";
+const W=1800,H=600,CL=16, COLORS=['#54a6ff','#36dbc3','#ffad57','#c69aff'],IDS=['A','B','C','D'];
+const DEFAULTS={parking:180,minGap:150,endMargin:65,crossOffset:50,returnGap:70,laneStep:6,teeth:32,idlerDia:30,tails:200,stock:10,price:12.9,planeSpacing:25};
+const LIMITS={parking:[150,400],minGap:[100,150],endMargin:[65,200],crossOffset:[50,160],returnGap:[70,160],laneStep:[0,15],teeth:[20,80],idlerDia:[20,60],tails:[0,500],stock:[1,25],price:[0,1000],planeSpacing:[20,40]};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), sum=a=>a.reduce((s,x)=>s+x,0);
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul=(a,k)=>[a[0]*k,a[1]*k];
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const unit=(a,b)=>mul(sub(b,a),1/dist(a,b));
+const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+const MAP=p=>[p[0]+p[1],p[0]-p[1],p[2]+p[3],p[2]-p[3]];
+// Each independent open-ended belt has seven rectilinear spans. The two clamp ends
+// attach to the same toolhead, on opposite sides along the transverse axis.
+// Path starts near the driven corner: A lower-left, B upper-left,
+// C upper-right, D lower-right; the far return goes outside the opposing beam end.
+// The virtual sharp corners are tangent-line intersections, NOT pulley centers.
+function model(i,p,cfg){
+  const tool=i<2?0:1,g=p[2*tool],y=p[2*tool+1],left=i<2,low=i===0||i===3;
+  const lane=i*cfg.laneStep,L=-cfg.parking-cfg.endMargin-lane,R=W+cfg.parking+cfg.endMargin+lane;
+  const b=-cfg.crossOffset-lane,t=H+cfg.crossOffset+lane,ret=cfg.returnGap+lane;
+  const sx=left?L:R,ex=left?R:L,sy=low?b:t,ey=low?t:b,oy=low?t+ret:b-ret;
+  const points=[[g,y+(low?-CL:CL)],[g,sy],[sx,sy],[sx,oy],[ex,oy],[ex,ey],[g,ey],[g,y+(low?CL:-CL)]];
+  const driveR=cfg.teeth*2/(2*Math.PI),idlerR=cfg.idlerDia/2;
+  const corners=points.map((pt,j)=>{
+    if(j===0||j===points.length-1)return {entry:pt,exit:pt,r:0};
+    let incoming=unit(points[j-1],pt),outgoing=unit(pt,points[j+1]);
+    const r=j===2?driveR:idlerR,entry=sub(pt,mul(incoming,r)),exit=add(pt,mul(outgoing,r));
+    const center=add(entry,mul(outgoing,r)),turn=cross(incoming,outgoing);
+    return {entry,exit,center,r,turn,arc:Math.PI*r/2,kind:j===2?'motor':j===1||j===6?'moving':'fixed'};
+  });
+  const straight=points.slice(0,-1).map((pt,j)=>dist(pt,points[j+1])-corners[j].r-corners[j+1].r);
+  const arcs=corners.slice(1,-1).map(k=>k.arc);
+  const total=sum(straight)+sum(arcs);
+  // Length from the starting clamp to the motor mid-wrap, including tangent trims.
+  const branch=straight[0]+arcs[0]+straight[1]+arcs[1]/2;
+  return {i,tool,g,y,points,corners,straight,arcs,total,branch,dirSign:corners[2].turn};
+}
+// Material coordinate from the starting clamp; the marker is attached to the belt,
+ // not its projection in the drawing. The signed turn follows the actual rounded corner.
+function pointAlong(m, distance) {
+  let remaining=clamp(distance,0,m.total);
+  for(let j=0;j<m.straight.length;j++){
+    const a=m.corners[j].exit,b=m.corners[j+1].entry,len=m.straight[j];
+    if(remaining<=len+1e-9) return len>1e-9?add(a,mul(sub(b,a),clamp(remaining/len,0,1))):a.slice();
+    remaining-=len;
+    if(j<m.arcs.length){
+      const q=m.corners[j+1],arc=m.arcs[j];
+      if(remaining<=arc+1e-9){
+        const theta=Math.atan2(q.entry[1]-q.center[1],q.entry[0]-q.center[0])+Math.sign(q.turn)*clamp(remaining/q.r,0,Math.PI/2);
+        return add(q.center,[q.r*Math.cos(theta),q.r*Math.sin(theta)]);
+      }
+      remaining-=arc;
+    }
+  }
+  return m.points.at(-1).slice();
+}
+function validate(cfg){
+  const baseline=[W/2,H/2,W/2,H/2],bases=IDS.map((_,i)=>model(i,baseline,cfg));
+  // The two belts belonging to a gantry are tested independently even where
+  // simultaneous beam positions would violate collision limits.
+  let maxError=0,maxDeriv=0,minStraight=Infinity,count=0;
+  const xvals=[-cfg.parking,0,450,900,1350,1800,W+cfg.parking],yvals=[0,150,300,450,600];
+  for(let i=0;i<4;i++)for(const x of xvals)for(const y of yvals){
+    const p=baseline.slice(),k=2*bases[i].tool;p[k]=x;p[k+1]=y;
+    const m=model(i,p,cfg);count++;
+    maxError=Math.max(maxError,Math.abs(m.total-bases[i].total));
+    minStraight=Math.min(minStraight,...m.straight);
+    const expected=MAP(p)[i]-MAP(baseline)[i],actual=(m.branch-bases[i].branch)*(i<2?1:-1);
+    maxDeriv=Math.max(maxDeriv,Math.abs(expected-actual));
+  }
+  return {pass:maxError<1e-7&&maxDeriv<1e-7&&minStraight>=0,maxError,maxDeriv,minStraight,count,bases};
+}
+</script>
+<script id="app">
+"use strict";
+const $=id=>document.getElementById(id);
+const num=(v,d=1)=>Math.abs(v)<0.000001?(0).toFixed(d):v.toFixed(d);
+const signed=(v,d=1)=>Math.abs(v)<0.000001?(0).toFixed(d):(v>0?'+':'−')+Math.abs(v).toFixed(d);
+const safeText=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[k]));
+let cfg={...DEFAULTS}, test=validate(cfg),p=[400,200,1400,400],target=p.slice(),zero=p.slice(),selected=0,all=true,mode='manual',paused=false,phase=0,rate=300,last=performance.now(),vel=[0,0,0,0];
+let dotSpacing=2500;
+let activeModels=[],lastSvg='',lastViewBox='',raf=0;
+const names=['X','Y','U','V'],sliders=['x','y','u','v'];
+const spanNames=['1 · Clamp → moving idler','2 · Moving idler → motor','3 · Motor → fixed return idler','4 · Fixed longitudinal return','5 · Far return → fixed idler','6 · Fixed idler → moving idler','7 · Moving idler → clamp'];
+function fixed(v){return Number(v.toFixed(5))}
+function world(pt){return [pt[0],H-pt[1]]}
+function S(pt){return world(pt).map(fixed).join(' ')}
+function rect(x,y,w,h,fill,stroke,r=0,extra=''){return `<rect x="${x}" y="${H-y-h}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" ${extra}/>`}
+function label(pt,t,size=25,c='#c8d8eb',anchor='middle',bold=false){let [x,y]=world(pt);return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${c}" font-weight="${bold?700:500}" class="svg-label">${safeText(t)}</text>`}
+function line(a,b,color,w=2,extra=''){return `<path d="M ${S(a)} L ${S(b)}" stroke="${color}" stroke-width="${w}" fill="none" ${extra}/>`}
+function roundPath(m){
+  let d='M '+S(m.corners[0].exit);
+  for(let j=1;j<m.corners.length-1;j++){let q=m.corners[j];d+=` L ${S(q.entry)} A ${q.r} ${q.r} 0 0 ${q.turn<0?1:0} ${S(q.exit)}`;}
+  return d+' L '+S(m.corners.at(-1).entry);
+}
+function shapeRotor(cx,cy,r,a,color){
+  return `<g transform="translate(${cx} ${cy}) rotate(${a})"><circle r="${r}" fill="#15283b" stroke="${color}" stroke-width="3"/><path d="M0 0V${-r*.8} M${-r*.65} 0H${r*.65}" stroke="${color}" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="#e7f0fa"/></g>`;
+}
+function physicalTurn(m,z){return m.dirSign*(m.branch-z.branch)/(cfg.teeth*2)}
+function renderMachine(ms){
+ const span=cfg.parking+cfg.endMargin+3*cfg.laneStep+95, yspan=cfg.crossOffset+cfg.returnGap+6*cfg.laneStep+100;
+ lastViewBox=`${-span} ${-yspan} ${W+2*span} ${H+2*yspan}`;
+ $('machine').setAttribute('viewBox',lastViewBox);
+ let s='<defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#71869e" stroke-opacity=".21" stroke-width="2"/></pattern></defs><style>.svg-label{font-family:system-ui,sans-serif;paint-order:stroke;stroke:#101a28;stroke-width:7;stroke-linejoin:round}</style>';
+ // Stationary frame, nominal build zone, and parking zones.
+ s+=rect(-cfg.parking-40,-65,W+2*cfg.parking+80,H+130,'#172839','#65758b',8,'stroke-width="8"');
+ s+=rect(0,0,W,H,'url(#grid)','#889bb5',3,'stroke-width="3" stroke-dasharray="12 8"');
+ s+=rect(-cfg.parking,0,cfg.parking,H,'#54a6ff15','none')+rect(W,0,cfg.parking,H,'#ffad5715','none');
+ // Stationary paired long-axis rails, drawn on either side of bed.
+ for(const yy of [-22,-38,H+22,H+38])s+=line([-cfg.parking-22,yy],[W+cfg.parking+22,yy],'#879ab1',6);
+ s+=label([W/2,H+cfg.crossOffset+cfg.returnGap+6*cfg.laneStep+68],'1800 mm X / U',30,'#e6eef7', 'middle',true);
+ s+=label([W/2,-cfg.crossOffset-cfg.returnGap-6*cfg.laneStep-68],'600 mm Y / V  ·  front at Y = 0',26);
+ s+=label([-cfg.parking/2,H/2+80],'PARK 0',22,'#77b8ff')+label([W+cfg.parking/2,H/2+80],'PARK 1',22,'#ffbd7b');
+ for(const [i,c] of [[0,COLORS[0]],[1,COLORS[2]]]){
+   const x=p[i*2],y=p[i*2+1];
+   s+=rect(x-22,-cfg.crossOffset-14,44,H+2*cfg.crossOffset+28,'#68819c','#aec3d7',5,'stroke-width="3"');
+   s+=line([x,0],[x,H],'#263e56',8);
+   for(const k of [-30,H+30])s+=rect(x-35,k-17,70,34,'#405970','#a7b7ca',4,'stroke-width="3"');
+   s+=rect(x-38,y-32,76,64,c,'#f1f6ff',6,'stroke-width="2"')+label([x-50,y-6],'T'+i,28,c,'end',true);
+ }
+ // Non-selected planes are visible but subdued; selected plane is drawn last.
+ let order=all?[...IDS.keys()].filter(i=>i!==selected).concat(selected):[selected];
+ for(let i of order){
+   let m=ms[i],c=COLORS[i],highlight=i===selected,opacity=highlight?1:.48;
+   s+=`<g opacity="${opacity}">`;
+   for(let j=1;j<7;j++){
+     const q=m.corners[j], [cx,cy]=world(q.center);
+     if(q.kind==='motor')s+=`<rect x="${cx-28.5}" y="${cy-28.5}" width="57" height="57" rx="4" fill="#243449" stroke="${c}" stroke-width="3"/>`;
+     else s+=`<circle cx="${cx}" cy="${cy}" r="${q.r}" fill="#102030" stroke="#a9bdd1" stroke-width="1.7" ${Math.sign(q.turn)===Math.sign(m.corners[2].turn)?'':'stroke-dasharray="5 3"'}/>`;
+   }
+   s+=`<path d="${roundPath(m)}" stroke="#101a28" stroke-width="${highlight?10:7}" fill="none" stroke-linecap="round"/><path d="${roundPath(m)}" stroke="${c}" stroke-width="${highlight?5:3.5}" fill="none" stroke-linecap="round"/>`;
+   for(let j=1;j<7;j++){
+     const q=m.corners[j], [cx,cy]=world(q.center);
+     if(q.kind==='motor'){
+       s+=shapeRotor(cx,cy,q.r*.72,physicalTurn(m,model(i,zero,cfg))*360,c);
+       const xlab=q.center[0]+(q.center[0]<0?-37:37);
+       s+=label([xlab,q.center[1]-5],IDS[i],27,c,q.center[0]<0?'end':'start',true);
+     }else{
+       s+=`<circle cx="${cx}" cy="${cy}" r="4" fill="${c}"/>`;
+     }
+   }
+   for(const j of [0,7]){let [cx,cy]=world(m.points[j]);s+=`<rect x="${cx-5}" y="${cy-5}" width="10" height="10" fill="${c}" stroke="white" stroke-width="1.5" transform="rotate(45 ${cx} ${cy})"/>`;}
+   if(dotSpacing>0){
+     for(let d=dotSpacing;d<m.total-1e-6;d+=dotSpacing){
+       const [cx,cy]=world(pointAlong(m,d));
+       s+=`<circle cx="${fixed(cx)}" cy="${fixed(cy)}" r="${highlight?8:6.5}" fill="#f8fafc" stroke="${c}" stroke-width="3"><title>Belt ${IDS[i]} marker at ${d/10} cm from first clamp</title></circle>`;
+     }
+   }
+   if(highlight){
+     // Every straight leg is tagged with its actual tangent length.
+     for(let j=0;j<7;j++){
+       let a=m.corners[j].exit,b=m.corners[j+1].entry,mid=mul(add(a,b),.5),horizontal=Math.abs(a[1]-b[1])<.01;
+       let x=mid[0]+(horizontal?0:(j===0||j===6?32:22)),y=mid[1]+(horizontal?12:0);
+       let text=`${j+1} · ${Math.round(m.straight[j])}`;
+       // Short terminal spans can be small at travel extremes; keep the number legible.
+       s+=label([x,y],text,22,c,horizontal?'middle':'start',true);
+     }
+   }
+   s+='</g>';
+ }
+ lastSvg=s;$('machine').innerHTML=s;
+}
+function updateMetrics(ms){
+ $('metrics').innerHTML=ms.map((m,i)=>{let delta=m.total-test.bases[i].total,cut=m.total+cfg.tails;return `<div class="metric" style="--color:${COLORS[i]}"><div class="row"><strong style="color:${COLORS[i]}">Belt ${IDS[i]}</strong><small>Plane ${i+1}</small></div><div class="number">${(m.total/1000).toFixed(3)} m</div><div class="line2"><small class="${Math.abs(delta)<1e-6?'good':'bad'}">Δ ${signed(delta,3)} mm</small><small>Cut ≈ ${(cut/1000).toFixed(3)} m</small></div></div>`}).join('');
+}
+function updateTable(ms){
+ const m=ms[selected],b=test.bases[selected];
+ $('legTitle').textContent='Belt '+IDS[selected]+' · live length breakdown';
+ $('beltPlane').textContent='Plane Z = '+(selected*cfg.planeSpacing)+' mm';
+ let rows=m.straight.map((a,j)=>`<tr><td>${spanNames[j]}</td><td>${num(a,2)}</td><td class="${Math.abs(a-b.straight[j])<1e-6?'muted':''}">${signed(a-b.straight[j],2)}</td></tr>`);
+ for(let j=0;j<6;j++){
+  const c=m.corners[j+1],kind=c.kind==='motor'?'drive':Math.sign(c.turn)===Math.sign(m.corners[2].turn)?'toothed idler':'backside idler';
+  rows.push(`<tr><td>Wrap ${j+1} · ${kind} (90°)</td><td>${num(m.arcs[j],2)}</td><td class="muted">0.00</td></tr>`);
+ }
+ rows.push(`<tr class="total"><td>Installed pitch-line length</td><td>${num(m.total,2)}</td><td class="good">${signed(m.total-b.total,3)}</td></tr><tr><td>Cut length incl. clamp tails</td><td>${num(m.total+cfg.tails,2)}</td><td>—</td></tr>`);
+ $('legs').innerHTML=rows.join('');
+}
+function updatePurchase(ms){
+ const lengths=ms.map(m=>m.total+cfg.tails),long=Math.max(...lengths)/1000,required=sum(lengths)/1000,spare=cfg.stock-long,ok=spare>=0;
+ $('purchase').innerHTML=`<div class="muted">Longest estimated cut</div><div class="row"><strong>${long.toFixed(3)} m</strong><span class="${ok?'good':'bad'}">${ok?'✓ Fits':'✕ Too long'} in ${cfg.stock.toFixed(1)} m</span></div><small>${Math.abs(spare).toFixed(3)} m ${ok?'left on longest section':'shortfall'} · Four cut lengths: ${required.toFixed(2)} m</small><div class="split" style="margin:8px 0"></div><small>4 × ${cfg.stock.toFixed(1)} m stock = <b>$${(4*cfg.stock*cfg.price).toFixed(2)}</b> · Exact modeled cuts ≈ <b>$${(required*cfg.price).toFixed(2)}</b> (if sold by length; unit price editable)</small>`;
+ $('checks').innerHTML=`<div class="status ${test.pass?'good':'bad'}"><i class="dot" style="background:currentColor"></i><b>${test.pass?'PASS':'FAIL'} · geometric / kinematic sweep</b></div><small>${test.count} configurations · max length drift ${num(test.maxError,6)} mm · max motor-map error ${num(test.maxDeriv,6)} mm · min straight leg ${num(test.minStraight,2)} mm</small>`;
+}
+function updateMotors(ms){
+ $('motors').innerHTML=ms.map((m,i)=>{
+  const z=model(i,zero,cfg),turn=physicalTurn(m,z),rpm=vel[i],dir=Math.abs(rpm)<.1?'Stopped':(rpm>0?'CW':'CCW')+' '+Math.abs(rpm).toFixed(0)+' RPM',map=MAP(p)[i]-MAP(zero)[i];
+  return `<div class="motor-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 70" aria-label="Motor ${IDS[i]} rotation"><circle cx="35" cy="35" r="29" fill="#1e3044" stroke="${COLORS[i]}" stroke-width="2"/><g transform="rotate(${turn*360} 35 35)"><path d="M35 35V10" stroke="${COLORS[i]}" stroke-width="5" stroke-linecap="round"/><path d="M15 35H55" stroke="${COLORS[i]}" stroke-opacity=".6" stroke-width="2"/><circle cx="35" cy="35" r="4" fill="#e6eef7"/></g></svg><div><strong style="color:${COLORS[i]}">Motor ${IDS[i]} <small>${['X+Y','X−Y','U+V','U−V'][i]}</small></strong><div class="rpm">${dir}</div><div class="rev">${signed(turn,2)} rev (top view)</div><div class="rev">Map ${signed(map,1)} mm</div></div></div>`;
+ }).join('');
+}
+function safePosition(q){
+ let u=clamp(q[2],-cfg.parking+cfg.minGap,W+cfg.parking);
+ let x=clamp(q[0],-cfg.parking,u-cfg.minGap);
+ return [x,clamp(q[1],0,H),u,clamp(q[3],0,H)]
+}
+function controls(){
+ const q=mode==='manual'?target:p;
+ $('x').min=-cfg.parking;$('x').max=Math.floor(q[2]-cfg.minGap);
+ $('u').min=Math.ceil(q[0]+cfg.minGap);$('u').max=W+cfg.parking;
+ sliders.forEach((k,i)=>{if(document.activeElement!==$(k)||mode!=='manual')$(k).value=Math.round(q[i]);$(k+'Val').textContent=Math.round(p[i])+' mm'+(mode==='manual'&&Math.abs(target[i]-p[i])>1?' → '+Math.round(target[i]):'');});
+ const gap=p[2]-p[0];$('separation').innerHTML=`<i class="dot" style="background:var(--green)"></i><span>Beam separation <b>${gap.toFixed(0)} mm</b> · min ${cfg.minGap} mm</span>`;
+ $('pause').textContent=paused?'Resume':'Pause';$('mode').value=mode;
+ const isRunning=mode!=='manual'||target.some((x,i)=>Math.abs(x-p[i])>.001);
+ $('pause').disabled=!isRunning&&!paused;
+}
+function render(){
+ activeModels=IDS.map((_,i)=>model(i,p,cfg));renderMachine(activeModels);updateMetrics(activeModels);updateTable(activeModels);updateMotors(activeModels);updatePurchase(activeModels);controls();
+}
+function demoTarget(){
+ const s=Math.sin(phase),c=Math.cos(phase);
+ let q=[400,200,1400,400];
+ if(mode==='x')q=[400+300*s,200,1400,400];
+ if(mode==='y')q=[400,300+240*s,1400,400];
+ if(mode==='u')q=[400,200,1400+300*s,400];
+ if(mode==='v')q=[400,200,1400,300+240*s];
+ if(mode==='diagonal')q=[400+220*s,300+220*s,1400,400];
+ if(mode==='copy')q=[400+300*s,300+180*c,1400+300*s,300+180*c];
+ if(mode==='mirror')q=[400+300*s,300+180*c,1400-300*s,300+180*c];
+ if(mode==='independent')q=[400+300*s,300+230*c,1400+300*Math.cos(.7*phase),300+230*Math.sin(.7*phase)];
+ return safePosition(q);
+}
+let lastPaint=0,dirty=true;
+function tick(now){
+ const dt=Math.max(.001,Math.min((now-last)/1000,.06));last=now;
+ if(!paused&&mode!=='manual'){phase+=dt*rate/300;target=demoTarget()}
+ let old=p.slice(),d=target.map((x,i)=>x-p[i]),max=Math.max(...d.map(Math.abs));
+ if(!paused&&max>.00001){const f=Math.min(1,rate*dt/max);p=p.map((x,i)=>x+d[i]*f)}
+ let moving=p.some((x,i)=>Math.abs(x-old[i])>1e-7);
+ let prior=vel.slice();
+ vel=IDS.map((_,i)=>{const m=model(i,p,cfg),o=model(i,old,cfg);return m.dirSign*(m.branch-o.branch)/dt*60/(cfg.teeth*2)});
+ if(!moving&&prior.some(v=>Math.abs(v)>.1))dirty=true;
+ if(moving||prior.some(v=>Math.abs(v)>.1)||dirty){if(now-lastPaint>30||dirty){render();dirty=false;lastPaint=now}}
+ raf=requestAnimationFrame(tick)
+}
+function setManual(){if(mode!=='manual'){target=p.slice();mode='manual'}paused=false;dirty=true}
+sliders.forEach((k,i)=>{$(k).addEventListener('input',()=>{const wanted=Number($(k).value);setManual();target[i]=wanted;target=safePosition(target);dirty=true})});
+$('speed').addEventListener('input',()=>{rate=Number($('speed').value);$('speedVal').textContent=rate+' mm/s';dirty=true});
+$('mode').addEventListener('change',()=>{const m=$('mode').value;mode=m;if(m==='manual')target=p.slice();phase=0;paused=false;dirty=true});
+$('pause').onclick=()=>{paused=!paused;dirty=true};
+$('park').onclick=()=>{setManual();target=[-cfg.parking,300,W+cfg.parking,300];dirty=true};
+$('reset').onclick=()=>{setManual();target=[400,200,1400,400];zero=target.slice();dirty=true};
+$('zero').onclick=()=>{zero=p.slice();dirty=true};
+$('dotSpacing').addEventListener('change',()=>{dotSpacing=Number($('dotSpacing').value);dirty=true});
+$('allBelts').onclick=()=>{all=!all;$('allBelts').classList.toggle('active',all);dirty=true};
+document.querySelectorAll('[data-belt]').forEach(b=>b.onclick=()=>{selected=IDS.indexOf(b.dataset.belt);document.querySelectorAll('[data-belt]').forEach(t=>t.classList.toggle('active',t===b));dirty=true});
+function applyConfig(){p=safePosition(p);target=safePosition(target);zero=safePosition(zero);test=validate(cfg);dirty=true}
+Object.keys(DEFAULTS).forEach(k=>{$(k).addEventListener('change',()=>{let v=Number($(k).value);cfg[k]=clamp(Number.isFinite(v)&&$(k).value!==''?v:DEFAULTS[k],...LIMITS[k]);if(k==='teeth')cfg[k]=Math.round(cfg[k]);$(k).value=cfg[k];applyConfig()})});
+$('defaults').onclick=()=>{cfg={...DEFAULTS};Object.keys(cfg).forEach(k=>$(k).value=cfg[k]);applyConfig()};
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+// Embed current model parameters and starting positions in a fresh portable HTML copy.
+$('exportHtml').onclick=()=>{
+ const clone=document.documentElement.cloneNode(true);
+ clone.querySelector('#machine').innerHTML='';clone.querySelector('#metrics').innerHTML='';clone.querySelector('#legs').innerHTML='';clone.querySelector('#motors').innerHTML='';
+ const prev=clone.querySelector('#savedState');if(prev)prev.remove();
+ const data=clone.ownerDocument.createElement('script');data.id='savedState';data.type='application/json';data.textContent=JSON.stringify({cfg,p,zero,rate,selected,all,dotSpacing});clone.querySelector('#app').before(data);
+ download('CoreXYUV_Belt_Simulator.html','<!DOCTYPE html>\n'+clone.outerHTML,'text/html;charset=utf-8');
+};
+$('exportSvg').onclick=()=>{render();const header=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${lastViewBox}"><rect x="${lastViewBox.split(' ')[0]}" y="${lastViewBox.split(' ')[1]}" width="${lastViewBox.split(' ')[2]}" height="${lastViewBox.split(' ')[3]}" fill="#101a28"/>`;download('CoreXYUV_Belt_Routing.svg',header+lastSvg+'</svg>','image/svg+xml;charset=utf-8')};
+$('exportCsv').onclick=()=>{
+ let rows=[['Belt','Plane Z mm','X/U mm','Y/V mm',...spanNames.map((_,i)=>'Leg '+(i+1)+' mm'),...Array.from({length:6},(_,i)=>'Arc '+(i+1)+' mm'),'Installed mm','Clamp tails mm','Cut mm','Delta from mid-travel mm','Stock mm','Stock minus cut mm']];
+ for(const m of activeModels)rows.push([IDS[m.i],m.i*cfg.planeSpacing,m.g,m.y,...m.straight,...m.arcs,m.total,cfg.tails,m.total+cfg.tails,m.total-test.bases[m.i].total,cfg.stock*1000,cfg.stock*1000-m.total-cfg.tails]);
+ download('CoreXYUV_Belt_Lengths.csv',rows.map(r=>r.map(v=>typeof v==='number'?num(v,4):v).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+};
+$('exportCenters').onclick=()=>{
+ const rows=[['Belt','Pulley ID','Role','Contact','X mm','Y mm','Z relative mm','Moving X offset from gantry mm','Pitch-line diameter mm','Wrap deg']];
+ for(const m of activeModels)for(let j=1;j<7;j++){
+   const q=m.corners[j];
+   rows.push([IDS[m.i],IDS[m.i]+(j===2?'M':j),q.kind,j===2||Math.sign(q.turn)===Math.sign(m.corners[2].turn)?'toothed':'backside',q.center[0],q.center[1],m.i*cfg.planeSpacing,q.kind==='moving'?q.center[0]-m.g:'',q.r*2,90])
+ }
+ download('CoreXYUV_Pulley_Centers.csv',rows.map(row=>row.map(v=>typeof v==='number'?num(v,4):v).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+};
+const saved=$('savedState');if(saved){try{const z=JSON.parse(saved.textContent);Object.keys(DEFAULTS).forEach(k=>{if(Number.isFinite(z.cfg?.[k]))cfg[k]=clamp(z.cfg[k],...LIMITS[k]);$(k).value=cfg[k]});p=safePosition(z.p||p);target=p.slice();zero=Array.isArray(z.zero)?z.zero:p.slice();rate=clamp(z.rate||300,25,600);$('speed').value=rate;$('speedVal').textContent=rate+' mm/s';selected=clamp(z.selected||0,0,3);all=z.all!==false;$('allBelts').classList.toggle('active',all);document.querySelectorAll('[data-belt]').forEach(t=>t.classList.toggle('active',IDS.indexOf(t.dataset.belt)===selected));dotSpacing=[0,250,500,1000,2500,5000].includes(z.dotSpacing)?z.dotSpacing:2500;$('dotSpacing').value=dotSpacing;test=validate(cfg)}catch(e){console.warn('Saved settings ignored',e)}}
+render();raf=requestAnimationFrame(tick);
+</script></body></html>

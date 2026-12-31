@@ -1,0 +1,25 @@
+Belt,Pulley ID,Role,Contact,X at example pose (mm),Y (mm),Z relative (mm),Gantry X offset if moving (mm),Pitch-line diameter (mm),Wrap (deg)
+A,A1,moving,toothed,385.000,-35.000,0,-15.000,30.000,90
+A,AM,motor,toothed,-234.814,-39.814,0,,20.372,90
+A,A3,fixed,toothed,-230.000,705.000,0,,30.000,90
+A,A4,fixed,toothed,2030.000,705.000,0,,30.000,90
+A,A5,fixed,toothed,2030.000,665.000,0,,30.000,90
+A,A6,moving,backside,415.000,635.000,0,15.000,30.000,90
+B,B1,moving,toothed,385.000,641.000,25,-15.000,30.000,90
+B,BM,motor,toothed,-240.814,645.814,25,,20.372,90
+B,B3,fixed,toothed,-236.000,-117.000,25,,30.000,90
+B,B4,fixed,toothed,2036.000,-117.000,25,,30.000,90
+B,B5,fixed,toothed,2036.000,-71.000,25,,30.000,90
+B,B6,moving,backside,415.000,-41.000,25,15.000,30.000,90
+C,C1,moving,toothed,1415.000,647.000,50,15.000,30.000,90
+C,CM,motor,toothed,2046.814,651.814,50,,20.372,90
+C,C3,fixed,toothed,2042.000,-129.000,50,,30.000,90
+C,C4,fixed,toothed,-242.000,-129.000,50,,30.000,90
+C,C5,fixed,toothed,-242.000,-77.000,50,,30.000,90
+C,C6,moving,backside,1385.000,-47.000,50,-15.000,30.000,90
+D,D1,moving,toothed,1415.000,-53.000,75,15.000,30.000,90
+D,DM,motor,toothed,2052.814,-57.814,75,,20.372,90
+D,D3,fixed,toothed,2048.000,741.000,75,,30.000,90
+D,D4,fixed,toothed,-248.000,741.000,75,,30.000,90
+D,D5,fixed,toothed,-248.000,683.000,75,,30.000,90
+D,D6,moving,backside,1385.000,653.000,75,-15.000,30.000,90
