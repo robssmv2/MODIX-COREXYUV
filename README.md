@@ -1,10 +1,10 @@
 # MODIX COREXYUV
 
+## [▶ Launch the interactive simulator](https://robssmv2.github.io/MODIX-COREXYUV/)
+
+Runs directly in your browser — no download or installation required.
+
 Engineering concept for converting a Modix BIG-180X (1800 mm X, 600 mm Y, 600 mm Z) to dual independent CoreXY gantries with Klipper.
-
-## Run online
-
-[Launch the interactive simulator](https://robssmv2.github.io/MODIX-COREXYUV/) (requires GitHub Pages deployment; no download needed).
 
 ## Files
 
