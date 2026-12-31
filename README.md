@@ -2,6 +2,10 @@
 
 Engineering concept for converting a Modix BIG-180X (1800 mm X, 600 mm Y, 600 mm Z) to dual independent CoreXY gantries with Klipper.
 
+## Run online
+
+[Launch the interactive simulator](https://robssmv2.github.io/MODIX-COREXYUV/) (requires GitHub Pages deployment; no download needed).
+
 ## Files
 
 - [CoreXYUV_Belt_Simulator.html](CoreXYUV_Belt_Simulator.html) — offline four-belt motion simulator, live belt lengths and motor rotations. Set marker spacing to 250 cm or 25 cm for a denser view. Export a self-contained HTML copy, routing SVG, length CSV or pulley-center CSV.
